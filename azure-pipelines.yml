@@ -1,0 +1,59 @@
+trigger:
+- main
+
+pool:
+  name: juanito-casa   # 👈 tu self-hosted agent
+
+variables:
+  RAILS_ENV: development
+
+steps:
+# 🔍 Verificar entorno
+- script: |
+    echo "=== INFO ==="
+    whoami
+    pwd
+    docker --version
+    docker compose version
+  displayName: "Check environment"
+
+# 🧹 Limpiar contenedores previos
+- script: |
+    docker compose down || true
+  displayName: "Clean previous containers"
+
+# 📦 Build de imágenes
+- script: |
+    docker compose build
+  displayName: "Build containers"
+
+# 🟢 Levantar servicios (db, redis, etc)
+- script: |
+    docker compose up -d db redis
+  displayName: "Start DB & Redis"
+
+# ⏳ Esperar DB (MUY IMPORTANTE)
+- script: |
+    echo "Esperando base de datos..."
+    sleep 10
+  displayName: "Wait for DB"
+
+# 🛠️ Crear y migrar DB
+- script: |
+    docker compose run --rm web rails db:create db:migrate
+  displayName: "DB setup"
+
+# 🌱 Seed (opcional)
+- script: |
+    docker compose run --rm web rails db:seed || true
+  displayName: "Seed DB"
+
+# 🧪 Tests
+- script: |
+    docker compose run --rm web rails test
+  displayName: "Run tests"
+
+# 🧹 Cleanup final
+- script: |
+    docker compose down
+  displayName: "Shutdown"

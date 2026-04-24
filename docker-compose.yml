@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: 123456
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7
+
+  web:
+    build: .
+    command: bash -c "bundle install && rails s -b 0.0.0.0"
+    volumes:
+      - .:/app
+    ports:
+      - "3005:3005"
+    depends_on:
+      - db
+      - redis
