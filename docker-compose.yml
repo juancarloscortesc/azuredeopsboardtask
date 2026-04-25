@@ -2,22 +2,35 @@ version: '3.8'
 
 services:
   db:
-    image: postgres:18
+    image: postgres:15
+    restart: always
     environment:
+      POSTGRES_DB: weappdevops_production
+      POSTGRES_USER: postgres
       POSTGRES_PASSWORD: 123456
     ports:
-      - "5432:5432"
+      - "5433:5432"   # 👈 corregido
+    volumes:
+      - pgdata:/var/lib/postgresql/data
 
   redis:
     image: redis:7
+    restart: always
 
   web:
     build: .
-    command: bash -c "bundle install && rails s -b 0.0.0.0"
+    command: bash -c "  echo 'Esperando DB...' && sleep 10 && bundle exec rails db:prepare && bundle exec rails s -b 0.0.0.0 -p 3005"
     volumes:
       - .:/app
     ports:
-      - "3005:3005"
+      - "3005:3005"   # 👈 corregido
+    environment:
+      RAILS_ENV: production
+      DATABASE_URL: postgres://postgres:123456@db:5432/weappdevops_production
+      SECRET_KEY_BASE: abf998b0554e16cd6809fe7bcd20491d2ec10efe55358c4b6093e8d7841af8c04edad944c92a5123b74ab12836b06b403289f1d73c9bc1fa7a2358a907d6b52d
     depends_on:
       - db
       - redis
+
+volumes:
+  pgdata:

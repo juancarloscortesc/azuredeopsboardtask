@@ -5,7 +5,7 @@ pool:
   name: juanito-casa   # 👈 tu self-hosted agent
 
 variables:
-  RAILS_ENV: development
+  RAILS_ENV: production
 
 steps:
 # 🔍 Verificar entorno
@@ -40,17 +40,17 @@ steps:
 
 # 🛠️ Crear y migrar DB
 - script: |
-    docker compose run --rm web rails db:create db:migrate
+    docker compose run --rm web bundle exec rails db:create db:migrate
   displayName: "DB setup"
 
 # 🌱 Seed (opcional)
 - script: |
-    docker compose run --rm web rails db:seed || true
+    docker compose run --rm web bundle exec rails db:seed || true
   displayName: "Seed DB"
 
 # 🧪 Tests
 - script: |
-    docker compose run --rm web rails test
+    docker compose run --rm web bundle exec rails test
   displayName: "Run tests"
 
 # 🧹 Cleanup final

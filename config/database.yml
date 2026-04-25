@@ -15,6 +15,9 @@
 default: &default
   adapter: postgresql
   encoding: unicode
+  host: db
+  username: postgres
+  password: 123456
   # For details on connection pooling, see Rails configuration guide
   # https://guides.rubyonrails.org/configuring.html#database-pooling
   max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
@@ -22,9 +25,7 @@ default: &default
 
 development:
   <<: *default
-  host: db
-  username: postgres
-  password: 123456
+  
   database: framldb
 
   # The specified database role being used to connect to PostgreSQL.
@@ -91,8 +92,8 @@ production:
   primary: &primary_production
     <<: *default
     database: weappdevops_production
-    username: weappdevops
-    password: <%= ENV["WEAPPDEVOPS_DATABASE_PASSWORD"] %>
+    #username: weappdevops
+   # password: <%= ENV["WEAPPDEVOPS_DATABASE_PASSWORD"] %>
   cache:
     <<: *primary_production
     database: weappdevops_production_cache
